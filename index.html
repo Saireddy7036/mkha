@@ -260,7 +260,7 @@
                     <span id="currentCategoryTitle">All Smartphones & Accessories</span>
                     <span id="productCountBadge" class="text-xs bg-brand-100 text-brand-800 font-bold px-2.5 py-1 rounded-full">0 items</span>
                 </h2>
-                <p class="text-xs text-gray-500 mt-1">Click any product to choose storage capacity & colours</p>
+                <p class="text-xs text-gray-500 mt-1">Click any product to choose mobile model, storage capacity & colours</p>
             </div>
 
             <!-- Sorting -->
@@ -338,7 +338,7 @@
                     <span id="modalProductBadge" class="absolute top-3 left-3 bg-brand-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                         Badge
                     </span>
-                    <img id="modalProductImage" src="" alt="Product" class="w-full h-60 sm:h-72 object-cover rounded-xl">
+                    <img id="modalProductImage" src="" alt="Product" class="w-full h-60 sm:h-72 object-cover rounded-xl transition-all duration-200">
                     <div class="mt-3 flex items-center space-x-3 text-[11px] text-gray-500">
                         <span><i class="fa-solid fa-shield-halved text-brand-600 mr-1"></i>Warranty Included</span>
                         <span>•</span>
@@ -364,6 +364,17 @@
                                 <span id="modalProductPrice" class="text-2xl sm:text-3xl font-black text-brand-700">£0.00</span>
                                 <span class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>In Stock</span>
                             </div>
+                        </div>
+
+                        <!-- Mobile Model Selector (For Cases) -->
+                        <div id="modalModelSection" class="mt-4 hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="modalModelSelect" class="text-xs font-bold text-gray-700 uppercase tracking-wider">Select Mobile:</label>
+                                <span id="selectedModelLabel" class="text-xs font-bold text-brand-700">iPhone 17 Pro Max</span>
+                            </div>
+                            <select id="modalModelSelect" onchange="selectModelOption(this.value)" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                                <!-- Mobile models injected via JS -->
+                            </select>
                         </div>
 
                         <!-- Storage Size Selector -->
@@ -800,15 +811,71 @@
             "Navy Blue": "#1E3A8A",
             "Forest Green": "#065F46",
             "Burgundy": "#881337",
+            "Glacier": "#D8E6EB",
+            "Black": "#18181B",
             "Carbon Black": "#111827",
             "Space Gray": "#4B5563"
         };
+
+        // Shared Mobile Models Lists for Cases
+        const iphoneCaseModels = [
+            "iPhone 18 Pro Max",
+            "iPhone 18 Pro",
+            "iPhone 17 Pro Max",
+            "iPhone 17 Pro",
+            "iPhone 17",
+            "iPhone 16 Pro Max",
+            "iPhone 16 Pro",
+            "iPhone 16",
+            "iPhone 15 Pro Max",
+            "iPhone 15 Pro",
+            "iPhone 15",
+            "iPhone 14 Pro Max",
+            "iPhone 14",
+            "iPhone 13"
+        ];
+
+        const multiBrandCaseModels = [
+            "iPhone 17 Pro Max",
+            "iPhone 17 Pro",
+            "iPhone 16 Pro Max",
+            "iPhone 16",
+            "iPhone 15 Pro Max",
+            "iPhone 15",
+            "iPhone 14 Pro Max",
+            "iPhone 14",
+            "Samsung Galaxy S26 Ultra",
+            "Samsung Galaxy S25 Ultra",
+            "Samsung Galaxy S24 Ultra",
+            "Samsung Galaxy S24",
+            "Google Pixel 9 Pro",
+            "Google Pixel 8 Pro"
+        ];
 
         // Products Catalog
         const products = [
             // Apple
             {
                 id: 1,
+                name: "Apple iPhone 18 Pro Max",
+                category: "apple",
+                price: 1299.00,
+                unit: "Brand New • 12 Months Warranty",
+                storage: ["256GB", "512GB", "1TB"],
+                storagePrices: { "256GB": 1299.00, "512GB": 1499.00, "1TB": 1599.00 },
+                colours: ["Burgundy", "Glacier", "Silver", "Black"],
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRk8TZ2yUYO-OOZIMRDgB9cxlp_AEWbuFCydkQ96GaXlA&s=10",
+                colourImages: {
+                    "Burgundy": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRt0EXOTRZpBWH1A80Y3Qwn80wQFcgN6JLukIonmz75Z4jUSTJh679lbgr6YTIu23ZNFqujgrqNZ3BjnKKQsEsKNSanD5qNRpGPlnl5XQr1&usqp=CAc",
+                    "Glacier": "data:image/webp;base64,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",
+                    "Silver": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs3N88yuLJQ3Hdy8LeRp14pm1x_tl4_OwkCdqoj_H_Lw&s=10",
+                    "Black": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQy039-noXW9euz9n0hCEzhq2UHQvS0yOC_WBWrPPUA5A&s=10"
+                },
+                badge: "Flagship",
+                rating: 4.9
+            },
+            {
+                id: 2,
                 name: "Apple iPhone 17 Pro Max - Unlocked",
                 category: "apple",
                 price: 1199.00,
@@ -817,6 +884,12 @@
                 storagePrices: { "256GB": 1199.00, "512GB": 1399.00, "1TB": 1599.00 },
                 colours: ["Desert Titanium", "Natural Titanium", "White Titanium", "Black Titanium"],
                 image: "https://i.ebayimg.com/images/g/ddEAAeSwRFppGusC/s-l1600.webp",
+                colourImages: {
+                    "Desert Titanium": "https://i.ebayimg.com/images/g/ddEAAeSwRFppGusC/s-l1600.webp",
+                    "Natural Titanium": "https://placehold.co/600x600/9A968F/ffffff?text=iPhone+17+Pro+Max+-+Natural+Titanium",
+                    "White Titanium": "https://placehold.co/600x600/F2F1EC/111827?text=iPhone+17+Pro+Max+-+White+Titanium",
+                    "Black Titanium": "https://placehold.co/600x600/2C2D30/ffffff?text=iPhone+17+Pro+Max+-+Black+Titanium"
+                },
                 badge: "Flagship",
                 rating: 4.9
             },
@@ -835,6 +908,12 @@
                     "Black Titanium"
                 ],
                 image: "https://i.ebayimg.com/images/g/0q8AAOSwaNpnMiw~/s-l1600.jpg",
+                colourImages: {
+                    "Natural Titanium": "https://i.ebayimg.com/images/g/0q8AAOSwaNpnMiw~/s-l1600.jpg",
+                    "Blue Titanium": "https://placehold.co/600x600/2F3845/ffffff?text=iPhone+15+Pro+Max+-+Blue+Titanium",
+                    "White Titanium": "https://placehold.co/600x600/F2F1EC/111827?text=iPhone+15+Pro+Max+-+White+Titanium",
+                    "Black Titanium": "https://placehold.co/600x600/2C2D30/ffffff?text=iPhone+15+Pro+Max+-+Black+Titanium"
+                },
                 badge: "Flagship",
                 rating: 4.9
             },
@@ -848,6 +927,12 @@
                 storagePrices: { "128GB": 432.99, "256GB": 489.99, "512GB": 549.99, "1TB": 619.99 },
                 colours: ["Space Black", "Silver", "Gold", "Deep Purple"],
                 image: "https://i.ebayimg.com/images/g/kwwAAOSwm~lkW7Of/s-l1600.png",
+                colourImages: {
+                    "Space Black": "https://i.ebayimg.com/images/g/kwwAAOSwm~lkW7Of/s-l1600.png",
+                    "Silver": "https://placehold.co/600x600/E3E4E5/111827?text=iPhone+14+Pro+Max+-+Silver",
+                    "Gold": "https://placehold.co/600x600/F4E8CE/111827?text=iPhone+14+Pro+Max+-+Gold",
+                    "Deep Purple": "https://placehold.co/600x600/594F63/ffffff?text=iPhone+14+Pro+Max+-+Deep+Purple"
+                },
                 badge: "Popular",
                 rating: 4.8
             },
@@ -861,6 +946,12 @@
                 storagePrices: { "128GB": 299.00, "256GB": 349.00, "512GB": 399.00 },
                 colours: ["Midnight Black", "Starlight White", "Blue", "Pink"],
                 image: "https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Midnight Black": "https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?auto=format&fit=crop&w=600&q=80",
+                    "Starlight White": "https://placehold.co/600x600/FAF7F2/111827?text=iPhone+14+-+Starlight",
+                    "Blue": "https://placehold.co/600x600/3B82F6/ffffff?text=iPhone+14+-+Blue",
+                    "Pink": "https://placehold.co/600x600/F472B6/ffffff?text=iPhone+14+-+Pink"
+                },
                 badge: "Popular",
                 rating: 4.8
             },
@@ -874,6 +965,12 @@
                 storagePrices: { "128GB": 549.00, "256GB": 629.00, "512GB": 729.00 },
                 colours: ["Midnight Black", "Starlight White", "Blue", "Pink"],
                 image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Midnight Black": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80",
+                    "Starlight White": "https://placehold.co/600x600/FAF7F2/111827?text=iPhone+15+-+Starlight",
+                    "Blue": "https://placehold.co/600x600/3B82F6/ffffff?text=iPhone+15+-+Blue",
+                    "Pink": "https://placehold.co/600x600/F472B6/ffffff?text=iPhone+15+-+Pink"
+                },
                 badge: "Great Value",
                 rating: 4.8
             },
@@ -889,6 +986,11 @@
                 storagePrices: { "256GB": 1149.00, "512GB": 1249.00, "1TB": 1449.00 },
                 colours: ["Titanium Gray", "Titanium Black", "Titanium Violet"],
                 image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Titanium Gray": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=600&q=80",
+                    "Titanium Black": "https://placehold.co/600x600/232324/ffffff?text=Galaxy+S26+Ultra+-+Titanium+Black",
+                    "Titanium Violet": "https://placehold.co/600x600/5B546A/ffffff?text=Galaxy+S26+Ultra+-+Titanium+Violet"
+                },
                 badge: "AI Powered",
                 rating: 4.9
             },
@@ -902,6 +1004,12 @@
                 storagePrices: { "128GB": 599.00, "256GB": 659.00 },
                 colours: ["Mint Green", "Graphite", "Cream", "Blue"],
                 image: "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Mint Green": "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80",
+                    "Graphite": "https://placehold.co/600x600/374151/ffffff?text=Galaxy+S24+FE+-+Graphite",
+                    "Cream": "https://placehold.co/600x600/FEF3C7/111827?text=Galaxy+S24+FE+-+Cream",
+                    "Blue": "https://placehold.co/600x600/3B82F6/ffffff?text=Galaxy+S24+FE+-+Blue"
+                },
                 badge: "Bestseller",
                 rating: 4.7
             },
@@ -917,19 +1025,30 @@
                 storagePrices: { "128GB": 899.00, "256GB": 959.00, "512GB": 1059.00 },
                 colours: ["Bay Blue", "Obsidian Black", "Porcelain White"],
                 image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Bay Blue": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80",
+                    "Obsidian Black": "https://placehold.co/600x600/18181B/ffffff?text=Pixel+8+Pro+-+Obsidian",
+                    "Porcelain White": "https://placehold.co/600x600/F5F5F4/111827?text=Pixel+8+Pro+-+Porcelain"
+                },
                 badge: "Pro Camera",
                 rating: 4.8
             },
 
-            // Mobile Cases
+            // Mobile Cases (Includes compatible mobile models list + colour image switching)
             {
                 id: 10,
                 name: "MagSafe Clear Shockproof Case",
                 category: "cases",
-                price: 12.99,
-                unit: "iPhone 13 / 14 / 15 / 16 / 17 Series",
+                price: 22.99,
+                unit: "iPhone 13 / 14 / 15 / 16 / 17 / 18 Series",
+                models: iphoneCaseModels,
                 colours: ["Clear", "Matte Black", "Navy Blue"],
-                image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=600&q=80",
+                image: "https://m.media-amazon.com/images/I/71OlN8CYX6L._AC_SX679_.jpg",
+                colourImages: {
+                    "Clear": "https://m.media-amazon.com/images/I/71OlN8CYX6L._AC_SX679_.jpg",
+                    "Matte Black": "https://placehold.co/600x600/1F2937/ffffff?text=MagSafe+Case+-+Matte+Black",
+                    "Navy Blue": "https://placehold.co/600x600/1E3A8A/ffffff?text=MagSafe+Case+-+Navy+Blue"
+                },
                 badge: "MagSafe",
                 rating: 4.8
             },
@@ -939,8 +1058,16 @@
                 category: "cases",
                 price: 14.99,
                 unit: "Microfibre Lining • Drop Tested",
+                models: iphoneCaseModels,
                 colours: ["Matte Black", "Navy Blue", "Forest Green", "Burgundy", "Pink"],
                 image: "https://images.unsplash.com/photo-1541877944-ac82a091518a?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Matte Black": "https://images.unsplash.com/photo-1541877944-ac82a091518a?auto=format&fit=crop&w=600&q=80",
+                    "Navy Blue": "https://placehold.co/600x600/1E3A8A/ffffff?text=Silicone+Case+-+Navy+Blue",
+                    "Forest Green": "https://placehold.co/600x600/065F46/ffffff?text=Silicone+Case+-+Forest+Green",
+                    "Burgundy": "https://placehold.co/600x600/881337/ffffff?text=Silicone+Case+-+Burgundy",
+                    "Pink": "https://placehold.co/600x600/F472B6/ffffff?text=Silicone+Case+-+Pink"
+                },
                 badge: "Bestseller",
                 rating: 4.9
             },
@@ -949,9 +1076,15 @@
                 name: "Heavy-Duty Rugged Armour Kickstand Case",
                 category: "cases",
                 price: 16.99,
-                unit: "iPhone & Samsung Galaxy Models",
+                unit: "iPhone, Samsung Galaxy & Google Pixel Models",
+                models: multiBrandCaseModels,
                 colours: ["Carbon Black", "Navy Blue", "Space Gray"],
                 image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Carbon Black": "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80",
+                    "Navy Blue": "https://placehold.co/600x600/1E3A8A/ffffff?text=Rugged+Case+-+Navy+Blue",
+                    "Space Gray": "https://placehold.co/600x600/4B5563/ffffff?text=Rugged+Case+-+Space+Gray"
+                },
                 badge: "360° Protection",
                 rating: 4.7
             },
@@ -961,8 +1094,14 @@
                 category: "cases",
                 price: 15.99,
                 unit: "3 Card Slots + Cash Pocket + Magnetic Clasp",
+                models: multiBrandCaseModels,
                 colours: ["Matte Black", "Burgundy", "Navy Blue"],
-                image: "https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?auto=format&fit=crop&w=600&q=80",
+                image: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSf70zZu6Yf0ESGTBusx6jG7V3uNqHeATQ5VJwXNVMqWXm9aYw0D1vHksoDvaM3UeFbipkQ9WxU3zMc4Dpy9YGUomqXbK_Q-fQIkIeicF7kS-qyRMFTDRYlqQ",
+                colourImages: {
+                    "Matte Black": "https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?auto=format&fit=crop&w=600&q=80",
+                    "Burgundy": "https://placehold.co/600x600/881337/ffffff?text=Wallet+Case+-+Burgundy",
+                    "Navy Blue": "https://placehold.co/600x600/1E3A8A/ffffff?text=Wallet+Case+-+Navy+Blue"
+                },
                 badge: "Wallet Case",
                 rating: 4.8
             },
@@ -974,8 +1113,11 @@
                 category: "holders",
                 price: 14.99,
                 unit: "Strong N52 Magnets • Universal Fit",
-                colours: ["Matte Black", "Silver"],
-                image: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80",
+                colours: [ "Silver"],
+                image: "https://sc04.alicdn.com/kf/Hd572688b771d441d8b7fc2845487b1b9j.jpg",
+                colourImages: {
+                    "Silver": "https://sc04.alicdn.com/kf/Hd572688b771d441d8b7fc2845487b1b9j.jpg"
+                },
                 badge: "Car Essential",
                 rating: 4.9
             },
@@ -987,6 +1129,10 @@
                 unit: "Auto-Clamping • Windscreen & Vent",
                 colours: ["Carbon Black", "Space Gray"],
                 image: "https://images.unsplash.com/photo-1616410011236-7a42121dd981?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Carbon Black": "https://images.unsplash.com/photo-1616410011236-7a42121dd981?auto=format&fit=crop&w=600&q=80",
+                    "Space Gray": "https://placehold.co/600x600/4B5563/ffffff?text=Wireless+Car+Mount+-+Space+Gray"
+                },
                 badge: "Wireless Charge",
                 rating: 4.8
             },
@@ -997,7 +1143,12 @@
                 price: 12.99,
                 unit: "Dual-Hinge Ergonomic Desktop Holder",
                 colours: ["Space Gray", "Silver", "Matte Black"],
-                image: "https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=600&q=80",
+                image: "https://i.ebayimg.com/images/g/JqkAAeSwwVVppgh0/s-l1600.jpg",
+                colourImages: {
+                    "Space Gray": "https://i.ebayimg.com/images/g/JqkAAeSwwVVppgh0/s-l1600.jpg",
+                    "Silver": "https://i.ebayimg.com/images/g/JqkAAeSwwVVppgh0/s-l1600.jpg",
+                    "Matte Black": "https://i.ebayimg.com/images/g/JqkAAeSwwVVppgh0/s-l1600.jpg"
+                },
                 badge: "Desk Setup",
                 rating: 4.8
             },
@@ -1008,7 +1159,7 @@
                 price: 17.99,
                 unit: "Anti-Shake Lock • Fits 4.7\"–6.9\" Phones",
                 colours: ["Matte Black"],
-                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80",
+                image: "https://i.ebayimg.com/images/g/GcYAAeSwfVNqVfol/s-l1600.jpg",
                 badge: "Outdoor",
                 rating: 4.7
             },
@@ -1022,6 +1173,10 @@
                 unit: "UK 3-Pin PD Fast Power Adapter",
                 colours: ["Starlight White", "Matte Black"],
                 image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
+                colourImages: {
+                    "Starlight White": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
+                    "Matte Black": "https://placehold.co/600x600/1F2937/ffffff?text=20W+Charger+-+Black"
+                },
                 badge: "Essential",
                 rating: 4.9
             },
@@ -1032,7 +1187,8 @@
                 price: 34.99,
                 unit: "Wireless MagSafe Battery Pack",
                 colours: ["Matte Black", "Starlight White", "Blue"],
-                image: "https://images.unsplash.com/photo-1609592424074-77a83d736341?auto=format&fit=crop&w=600&q=80",
+                image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQEXxhh8V4qosGE0x5ARN1emEZePsIPnASXMz0fa_4jWW10DebPiWESyUQG25U3wDc1belfxXdtf-s1Ou-eRBgGgCXxOzEmaRoi0RPHkGmbZhlEolRtSqfNsw",
+               
                 badge: "Travel",
                 rating: 4.9
             },
@@ -1069,8 +1225,10 @@
 
         // Selected Product Modal State
         let selectedProduct = null;
+        let selectedModel = null;
         let selectedStorage = null;
         let selectedColour = null;
+        let selectedImage = "";
         let selectedPrice = 0;
 
         // Initializer
@@ -1094,14 +1252,20 @@
             if (el) el.classList.toggle('hidden');
         }
 
-        // Open Product Details Modal (Shows Storage Size & Colours)
+        // Open Product Details Modal (Shows Compatible Mobile Models, Storage Size & Colours)
         function openProductModal(productId) {
             const product = products.find(p => p.id === productId);
             if (!product) return;
 
             selectedProduct = product;
+            selectedModel = (product.models && product.models.length > 0) ? product.models[0] : null;
             selectedStorage = (product.storage && product.storage.length > 0) ? product.storage[0] : null;
             selectedColour = (product.colours && product.colours.length > 0) ? product.colours[0] : null;
+
+            selectedImage = (selectedColour && product.colourImages && product.colourImages[selectedColour])
+                ? product.colourImages[selectedColour]
+                : product.image;
+
             selectedPrice = (selectedStorage && product.storagePrices && product.storagePrices[selectedStorage])
                 ? product.storagePrices[selectedStorage]
                 : product.price;
@@ -1112,15 +1276,18 @@
             document.getElementById('modalProductRating').innerText = product.rating;
             document.getElementById('modalProductReviews').innerText = `(${Math.floor(product.rating * 24)} verified reviews)`;
 
-            const imgEl = document.getElementById('modalProductImage');
-            imgEl.src = product.image;
-            imgEl.onerror = function() {
-                this.onerror = null;
-                this.src = `https://placehold.co/600x400/0c4a6e/ffffff?text=${encodeURIComponent(product.name)}`;
-            };
-
+            updateModalImage(selectedImage, product.name);
             renderModalOptions();
             document.getElementById('productDetailModal').classList.remove('hidden');
+        }
+
+        function updateModalImage(imgSrc, altName) {
+            const imgEl = document.getElementById('modalProductImage');
+            imgEl.src = imgSrc;
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = `https://placehold.co/600x400/0c4a6e/ffffff?text=${encodeURIComponent(altName)}`;
+            };
         }
 
         function closeProductModal() {
@@ -1138,6 +1305,19 @@
                 selectedPrice = selectedProduct.price;
             }
             document.getElementById('modalProductPrice').innerText = `£${selectedPrice.toFixed(2)}`;
+
+            // Render Mobile Model Selector (For Cases)
+            const modelSection = document.getElementById('modalModelSection');
+            const modelSelect = document.getElementById('modalModelSelect');
+            if (selectedProduct.models && selectedProduct.models.length > 0) {
+                modelSection.classList.remove('hidden');
+                document.getElementById('selectedModelLabel').innerText = selectedModel;
+                modelSelect.innerHTML = selectedProduct.models.map(model => `
+                    <option value="${model}" ${model === selectedModel ? 'selected' : ''}>${model}</option>
+                `).join('');
+            } else {
+                modelSection.classList.add('hidden');
+            }
 
             // Render Storage Options
             const storageSection = document.getElementById('modalStorageSection');
@@ -1188,6 +1368,11 @@
             }
         }
 
+        function selectModelOption(model) {
+            selectedModel = model;
+            document.getElementById('selectedModelLabel').innerText = model;
+        }
+
         function selectStorageOption(size) {
             selectedStorage = size;
             renderModalOptions();
@@ -1195,12 +1380,19 @@
 
         function selectColourOption(colour) {
             selectedColour = colour;
+
+            // Change product image when colour is clicked
+            if (selectedProduct && selectedProduct.colourImages && selectedProduct.colourImages[colour]) {
+                selectedImage = selectedProduct.colourImages[colour];
+                updateModalImage(selectedImage, selectedProduct.name);
+            }
+
             renderModalOptions();
         }
 
         function addSelectedVariantToCart() {
             if (!selectedProduct) return;
-            const variantKey = `${selectedProduct.id}-${selectedStorage || 'default'}-${selectedColour || 'default'}`;
+            const variantKey = `${selectedProduct.id}-${selectedModel || 'default'}-${selectedStorage || 'default'}-${selectedColour || 'default'}`;
             const existing = cart.find(item => item.variantKey === variantKey);
 
             if (existing) {
@@ -1209,7 +1401,9 @@
                 cart.push({
                     ...selectedProduct,
                     variantKey: variantKey,
+                    image: selectedImage,
                     price: selectedPrice,
+                    selectedModel: selectedModel,
                     selectedStorage: selectedStorage,
                     selectedColour: selectedColour,
                     quantity: 1
@@ -1387,8 +1581,11 @@
 
             emptyState.classList.add('hidden');
             grid.innerHTML = filtered.map(product => {
-                const hasVariants = (product.storage && product.storage.length > 0) || (product.colours && product.colours.length > 0);
+                const hasVariants = (product.models && product.models.length > 0) ||
+                                    (product.storage && product.storage.length > 0) ||
+                                    (product.colours && product.colours.length > 0);
                 const variantSummary = [
+                    product.models ? `${product.models.length} Models` : null,
                     product.storage ? `${product.storage.length} Sizes` : null,
                     product.colours ? `${product.colours.length} Colours` : null
                 ].filter(Boolean).join(' • ');
@@ -1498,10 +1695,10 @@
         function quickAddToCart(productId) {
             const product = products.find(p => p.id === productId);
             if (!product) return;
-            const variantKey = `${product.id}-default-default`;
+            const variantKey = `${product.id}-default-default-default`;
             const existing = cart.find(item => item.variantKey === variantKey);
             if (existing) existing.quantity += 1;
-            else cart.push({ ...product, variantKey, selectedStorage: null, selectedColour: null, quantity: 1 });
+            else cart.push({ ...product, variantKey, selectedModel: null, selectedStorage: null, selectedColour: null, quantity: 1 });
             updateCartUI();
             toggleCartDrawer();
         }
@@ -1547,7 +1744,7 @@
 
             if (checkoutBtn) checkoutBtn.disabled = false;
             cartContainer.innerHTML = cart.map(item => {
-                const variantBadges = [item.selectedStorage, item.selectedColour].filter(Boolean).join(' • ');
+                const variantBadges = [item.selectedModel, item.selectedStorage, item.selectedColour].filter(Boolean).join(' • ');
                 return `
                 <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                     <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-lg shrink-0">
