@@ -43,7 +43,6 @@
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #0369a1; }
-        /* Hide scrollbar on horizontal category nav while retaining scroll functionality */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -88,7 +87,7 @@
 
                 <!-- Search Bar (Tablet & Desktop) -->
                 <div class="hidden md:flex flex-1 max-w-md lg:max-w-xl mx-2 lg:mx-6 relative">
-                    <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search iPhone 17, Galaxy S24, cases, chargers, repair..." 
+                    <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search iPhone, Galaxy, cases, car holders, chargers..." 
                            class="w-full pl-10 pr-10 py-2.5 bg-gray-100 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white transition">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400"></i>
                     <button id="clearSearchBtn" onclick="clearSearch()" aria-label="Clear search" class="hidden absolute right-3.5 top-2.5 text-gray-400 hover:text-gray-600 p-0.5">
@@ -161,7 +160,7 @@
 
             <!-- Mobile Search Bar (Phones & Small Tablets) -->
             <div class="mt-2.5 md:hidden relative">
-                <input type="text" id="mobileSearchInput" onkeyup="handleMobileSearch()" placeholder="Search smartphones, accessories & repairs..." 
+                <input type="text" id="mobileSearchInput" onkeyup="handleMobileSearch()" placeholder="Search smartphones, cases, holders & repairs..." 
                        class="w-full pl-9 pr-9 py-2 bg-gray-100 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white transition">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
                 <button id="clearMobileSearchBtn" onclick="clearSearch()" aria-label="Clear search" class="hidden absolute right-3 top-2 text-gray-400 hover:text-gray-600 p-0.5">
@@ -185,8 +184,14 @@
                 <button onclick="filterCategory('google', this)" class="category-btn px-3.5 sm:px-4 py-2 rounded-lg font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition cursor-pointer shrink-0">
                     <i class="fa-brands fa-google mr-1.5 text-red-400"></i>Google Pixel
                 </button>
+                <button onclick="filterCategory('cases', this)" class="category-btn px-3.5 sm:px-4 py-2 rounded-lg font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-shield-halved mr-1.5 text-purple-400"></i>Mobile Cases
+                </button>
+                <button onclick="filterCategory('holders', this)" class="category-btn px-3.5 sm:px-4 py-2 rounded-lg font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-car mr-1.5 text-cyan-400"></i>Mobile Holders
+                </button>
                 <button onclick="filterCategory('accessories', this)" class="category-btn px-3.5 sm:px-4 py-2 rounded-lg font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition cursor-pointer shrink-0">
-                    <i class="fa-solid fa-plug mr-1.5 text-yellow-400"></i>Cases & Chargers
+                    <i class="fa-solid fa-plug mr-1.5 text-yellow-400"></i>Chargers & Power
                 </button>
                 <button onclick="filterCategory('repairs', this)" class="category-btn px-3.5 sm:px-4 py-2 rounded-lg font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition cursor-pointer shrink-0">
                     <i class="fa-solid fa-screwdriver-wrench mr-1.5 text-emerald-400"></i>Repair Services
@@ -207,7 +212,7 @@
                     Upgrade Your Phone. Fix Any Screen.
                 </h1>
                 <p class="mt-3 text-gray-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                    Shop brand new & certified refurbished smartphones with official warranty. Expert same-day repairs available at 252 Burges Road, London.
+                    Shop brand new & certified refurbished smartphones, shockproof cases, and car/desk holders with official warranty. Expert same-day repairs at 252 Burges Road, London.
                 </p>
                 <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
                     <a href="#products-section" class="bg-brand-600 hover:bg-brand-500 text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg transform hover:-translate-y-0.5 text-center text-sm sm:text-base">
@@ -255,7 +260,7 @@
                     <span id="currentCategoryTitle">All Smartphones & Accessories</span>
                     <span id="productCountBadge" class="text-xs bg-brand-100 text-brand-800 font-bold px-2.5 py-1 rounded-full">0 items</span>
                 </h2>
-                <p class="text-xs text-gray-500 mt-1">Genuine phones, unlocked handsets, and high quality accessories</p>
+                <p class="text-xs text-gray-500 mt-1">Click any product to choose storage capacity & colours</p>
             </div>
 
             <!-- Sorting -->
@@ -320,6 +325,82 @@
 
     </main>
 
+    <!-- Product Detail & Variant Selection Modal -->
+    <div id="productDetailModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/70 backdrop-blur-xs hidden p-3 sm:p-4" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeProductModal()" aria-label="Close product details" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 sm:p-7">
+                <!-- Product Image Preview -->
+                <div class="bg-gray-50 rounded-2xl p-4 flex flex-col items-center justify-center relative border border-gray-100">
+                    <span id="modalProductBadge" class="absolute top-3 left-3 bg-brand-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        Badge
+                    </span>
+                    <img id="modalProductImage" src="" alt="Product" class="w-full h-60 sm:h-72 object-cover rounded-xl">
+                    <div class="mt-3 flex items-center space-x-3 text-[11px] text-gray-500">
+                        <span><i class="fa-solid fa-shield-halved text-brand-600 mr-1"></i>Warranty Included</span>
+                        <span>•</span>
+                        <span><i class="fa-solid fa-truck-fast text-emerald-600 mr-1"></i>Fast UK Dispatch</span>
+                    </div>
+                </div>
+
+                <!-- Product Info & Options -->
+                <div class="flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center space-x-1.5 text-amber-500 text-xs mb-1.5">
+                            <i class="fa-solid fa-star"></i>
+                            <span id="modalProductRating" class="font-bold text-gray-800">4.9</span>
+                            <span id="modalProductReviews" class="text-gray-400">(118 verified reviews)</span>
+                        </div>
+                        <h3 id="modalProductName" class="text-lg sm:text-xl font-extrabold text-gray-900 leading-snug">Product Name</h3>
+                        <p id="modalProductDesc" class="text-xs text-gray-500 mt-1.5 leading-relaxed">Product subtitle / condition details</p>
+
+                        <!-- Dynamic Price -->
+                        <div class="mt-4 pb-3 border-b border-gray-100">
+                            <span class="text-[11px] text-gray-400 uppercase font-semibold tracking-wider">Selected Price</span>
+                            <div class="flex items-baseline space-x-2">
+                                <span id="modalProductPrice" class="text-2xl sm:text-3xl font-black text-brand-700">£0.00</span>
+                                <span class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>In Stock</span>
+                            </div>
+                        </div>
+
+                        <!-- Storage Size Selector -->
+                        <div id="modalStorageSection" class="mt-4 hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Storage Size:</label>
+                                <span id="selectedStorageLabel" class="text-xs font-bold text-brand-700">256GB</span>
+                            </div>
+                            <div id="modalStorageOptions" class="flex flex-wrap gap-2">
+                                <!-- Storage buttons injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Colour Selector -->
+                        <div id="modalColourSection" class="mt-4 hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Colour:</label>
+                                <span id="selectedColourLabel" class="text-xs font-bold text-brand-700">Natural Titanium</span>
+                            </div>
+                            <div id="modalColourOptions" class="flex flex-wrap gap-2">
+                                <!-- Colour buttons injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add to Cart Action -->
+                    <div class="pt-4 border-t border-gray-100">
+                        <button id="modalAddToCartBtn" onclick="addSelectedVariantToCart()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 cursor-pointer text-sm">
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Shopping Cart Side Drawer -->
     <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
         <div onclick="toggleCartDrawer()" class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-xs"></div>
@@ -368,7 +449,6 @@
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
 
-            <!-- Checkout Requirement Notice Banner -->
             <div id="checkoutAuthNotice" class="hidden mb-4 p-3 rounded-2xl bg-brand-50 border border-brand-200 flex items-start space-x-2.5">
                 <i class="fa-solid fa-shield-halved text-brand-600 text-base mt-0.5 shrink-0"></i>
                 <div class="text-xs text-brand-900">
@@ -377,7 +457,6 @@
                 </div>
             </div>
 
-            <!-- Modal Header -->
             <div class="text-center mb-5">
                 <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center mx-auto mb-2.5 text-xl">
                     <i id="authModalIcon" class="fa-solid fa-right-to-bracket"></i>
@@ -386,7 +465,6 @@
                 <p id="authModalSubtitle" class="text-xs text-gray-500 mt-1">Access fast checkout, warranty records & order tracking</p>
             </div>
 
-            <!-- Interactive Sign In / Sign Up Switcher Tabs -->
             <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-xl mb-5">
                 <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-brand-700 shadow-xs transition cursor-pointer">
                     Sign In
@@ -396,7 +474,6 @@
                 </button>
             </div>
 
-            <!-- Sign In Form -->
             <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
                 <div>
                     <label for="loginEmail" class="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
@@ -415,7 +492,6 @@
                 </p>
             </form>
 
-            <!-- Sign Up Form -->
             <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
                 <div>
                     <label for="regName" class="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
@@ -601,7 +677,7 @@
                         <span class="text-xl font-black text-white">MK&HA Mobiles</span>
                     </div>
                     <p class="text-xs text-gray-400 leading-relaxed">
-                        Your trusted London store for flagship smartphones, genuine phone accessories, rapid battery and screen repair, and top cash trade-ins.
+                        Your trusted London store for flagship smartphones, genuine phone cases, car & desk holders, rapid battery and screen repair, and top cash trade-ins.
                     </p>
                     <div class="flex space-x-3 text-gray-400">
                         <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-brand-600 hover:text-white transition"><i class="fa-brands fa-facebook-f text-xs"></i></a>
@@ -612,12 +688,12 @@
 
                 <!-- Col 2: Brand Navigation Links -->
                 <div>
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">Top Brands</h4>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">Categories & Brands</h4>
                     <ul class="space-y-2.5 text-xs">
                         <li><a href="#products-section" onclick="filterCategory('apple', document.querySelectorAll('.category-btn')[1])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Apple iPhones & iPads</a></li>
                         <li><a href="#products-section" onclick="filterCategory('samsung', document.querySelectorAll('.category-btn')[2])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Samsung Galaxy Series</a></li>
-                        <li><a href="#products-section" onclick="filterCategory('google', document.querySelectorAll('.category-btn')[3])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Google Pixel Devices</a></li>
-                        <li><a href="#products-section" onclick="filterCategory('accessories', document.querySelectorAll('.category-btn')[4])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Chargers, Cables & MagSafe</a></li>
+                        <li><a href="#products-section" onclick="filterCategory('cases', document.querySelectorAll('.category-btn')[4])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Shockproof & MagSafe Cases</a></li>
+                        <li><a href="#products-section" onclick="filterCategory('holders', document.querySelectorAll('.category-btn')[5])" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>Car Mounts & Desk Holders</a></li>
                         <li><a href="#services" onclick="toggleModal('repairModal')" class="hover:text-brand-500 transition"><i class="fa-solid fa-angle-right text-gray-600 mr-1.5"></i>In-Store Repair Lab</a></li>
                     </ul>
                 </div>
@@ -695,35 +771,108 @@
     <script>
         document.getElementById('year').innerText = new Date().getFullYear();
 
+        // Colour Hex Map for Swatch Rendering
+        const colourHexMap = {
+            "Natural Titanium": "#9A968F",
+            "Blue Titanium": "#2F3845",
+            "White Titanium": "#F2F1EC",
+            "Black Titanium": "#2C2D30",
+            "Desert Titanium": "#C5B49E",
+            "Space Black": "#1E1E1F",
+            "Silver": "#E3E4E5",
+            "Gold": "#F4E8CE",
+            "Deep Purple": "#594F63",
+            "Midnight Black": "#1F2024",
+            "Starlight White": "#FAF7F2",
+            "Blue": "#3B82F6",
+            "Pink": "#F472B6",
+            "Titanium Gray": "#7C7974",
+            "Titanium Black": "#232324",
+            "Titanium Violet": "#5B546A",
+            "Mint Green": "#A7F3D0",
+            "Graphite": "#374151",
+            "Cream": "#FEF3C7",
+            "Bay Blue": "#7DD3FC",
+            "Obsidian Black": "#18181B",
+            "Porcelain White": "#F5F5F4",
+            "Clear": "#E5E7EB",
+            "Matte Black": "#1F2937",
+            "Navy Blue": "#1E3A8A",
+            "Forest Green": "#065F46",
+            "Burgundy": "#881337",
+            "Carbon Black": "#111827",
+            "Space Gray": "#4B5563"
+        };
+
         // Products Catalog
         const products = [
             // Apple
             {
                 id: 1,
-                name: "Apple iPhone 17 Pro Max (256GB)",
+                name: "Apple iPhone 17 Pro Max - Unlocked",
                 category: "apple",
                 price: 1199.00,
-                unit: "Natural Titanium",
+                unit: "Brand New • 12 Months Warranty",
+                storage: ["256GB", "512GB", "1TB"],
+                storagePrices: { "256GB": 1199.00, "512GB": 1399.00, "1TB": 1599.00 },
+                colours: ["Desert Titanium", "Natural Titanium", "White Titanium", "Black Titanium"],
                 image: "https://i.ebayimg.com/images/g/ddEAAeSwRFppGusC/s-l1600.webp",
                 badge: "Flagship",
                 rating: 4.9
             },
             {
-                id: 2,
-                name: "Apple iPhone 14 (128GB)",
+                id: 3,
+                name: "Apple iPhone 15 Pro Max - All Sizes & Colours - Unlocked - Good Condition",
                 category: "apple",
-                price: 699.00,
-                unit: "Midnight Black",
+                price: 749.00,
+                unit: "Certified Refurbished • Good Condition",
+                storage: ["256GB", "512GB", "1TB"],
+                storagePrices: { "256GB": 749.00, "512GB": 849.00, "1TB": 949.00 },
+                colours: [
+                    "Natural Titanium",
+                    "Blue Titanium",
+                    "White Titanium",
+                    "Black Titanium"
+                ],
+                image: "https://i.ebayimg.com/images/g/0q8AAOSwaNpnMiw~/s-l1600.jpg",
+                badge: "Flagship",
+                rating: 4.9
+            },
+            {
+                id: 4,
+                name: "Apple iPhone 14 Pro Max - All Sizes & Colours - Unlocked - Good Condition",
+                category: "apple",
+                price: 432.99,
+                unit: "Certified Refurbished • Good Condition",
+                storage: ["128GB", "256GB", "512GB", "1TB"],
+                storagePrices: { "128GB": 432.99, "256GB": 489.99, "512GB": 549.99, "1TB": 619.99 },
+                colours: ["Space Black", "Silver", "Gold", "Deep Purple"],
+                image: "https://i.ebayimg.com/images/g/kwwAAOSwm~lkW7Of/s-l1600.png",
+                badge: "Popular",
+                rating: 4.8
+            },
+            {
+                id: 5,
+                name: "Apple iPhone 14 - Unlocked",
+                category: "apple",
+                price: 299.00,
+                unit: "Certified Refurbished • Unlocked",
+                storage: ["128GB", "256GB", "512GB"],
+                storagePrices: { "128GB": 299.00, "256GB": 349.00, "512GB": 399.00 },
+                colours: ["Midnight Black", "Starlight White", "Blue", "Pink"],
                 image: "https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?auto=format&fit=crop&w=600&q=80",
                 badge: "Popular",
                 rating: 4.8
             },
             {
-                id: 3,
-                name: "Apple iPhone 13 (128GB)",
+                id: 6,
+                name: "Apple iPhone 15 - Unlocked",
                 category: "apple",
                 price: 549.00,
-                unit: "Starlight White",
+                unit: "Unlocked • 12 Months Warranty",
+                storage: ["128GB", "256GB", "512GB"],
+                storagePrices: { "128GB": 549.00, "256GB": 629.00, "512GB": 729.00 },
+                colours: ["Midnight Black", "Starlight White", "Blue", "Pink"],
                 image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80",
                 badge: "Great Value",
                 rating: 4.8
@@ -731,21 +880,27 @@
 
             // Samsung
             {
-                id: 4,
-                name: "Samsung Galaxy S24 Ultra (512GB)",
+                id: 7,
+                name: "Samsung Galaxy S26 Ultra - Unlocked",
                 category: "samsung",
                 price: 1249.00,
-                unit: "Titanium Gray",
+                unit: "Brand New • S-Pen Included",
+                storage: ["256GB", "512GB", "1TB"],
+                storagePrices: { "256GB": 1149.00, "512GB": 1249.00, "1TB": 1449.00 },
+                colours: ["Titanium Gray", "Titanium Black", "Titanium Violet"],
                 image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=600&q=80",
                 badge: "AI Powered",
                 rating: 4.9
             },
             {
-                id: 5,
-                name: "Samsung Galaxy S23 FE (128GB)",
+                id: 8,
+                name: "Samsung Galaxy S24 FE - Unlocked",
                 category: "samsung",
                 price: 599.00,
-                unit: "Mint Green",
+                unit: "Unlocked • Official Warranty",
+                storage: ["128GB", "256GB"],
+                storagePrices: { "128GB": 599.00, "256GB": 659.00 },
+                colours: ["Mint Green", "Graphite", "Cream", "Blue"],
                 image: "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80",
                 badge: "Bestseller",
                 rating: 4.7
@@ -753,43 +908,130 @@
 
             // Google
             {
-                id: 6,
-                name: "Google Pixel 8 Pro (128GB)",
+                id: 9,
+                name: "Google Pixel 8 Pro - Unlocked",
                 category: "google",
                 price: 899.00,
-                unit: "Bay Blue",
+                unit: "Unlocked • Google Tensor G3",
+                storage: ["128GB", "256GB", "512GB"],
+                storagePrices: { "128GB": 899.00, "256GB": 959.00, "512GB": 1059.00 },
+                colours: ["Bay Blue", "Obsidian Black", "Porcelain White"],
                 image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80",
                 badge: "Pro Camera",
                 rating: 4.8
             },
 
-            // Accessories
+            // Mobile Cases
             {
-                id: 7,
+                id: 10,
+                name: "MagSafe Clear Shockproof Case",
+                category: "cases",
+                price: 12.99,
+                unit: "iPhone 13 / 14 / 15 / 16 / 17 Series",
+                colours: ["Clear", "Matte Black", "Navy Blue"],
+                image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=600&q=80",
+                badge: "MagSafe",
+                rating: 4.8
+            },
+            {
+                id: 11,
+                name: "Silicone Soft-Touch MagSafe Protective Case",
+                category: "cases",
+                price: 14.99,
+                unit: "Microfibre Lining • Drop Tested",
+                colours: ["Matte Black", "Navy Blue", "Forest Green", "Burgundy", "Pink"],
+                image: "https://images.unsplash.com/photo-1541877944-ac82a091518a?auto=format&fit=crop&w=600&q=80",
+                badge: "Bestseller",
+                rating: 4.9
+            },
+            {
+                id: 12,
+                name: "Heavy-Duty Rugged Armour Kickstand Case",
+                category: "cases",
+                price: 16.99,
+                unit: "iPhone & Samsung Galaxy Models",
+                colours: ["Carbon Black", "Navy Blue", "Space Gray"],
+                image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80",
+                badge: "360° Protection",
+                rating: 4.7
+            },
+            {
+                id: 13,
+                name: "Luxury PU Leather Wallet Flip Phone Case",
+                category: "cases",
+                price: 15.99,
+                unit: "3 Card Slots + Cash Pocket + Magnetic Clasp",
+                colours: ["Matte Black", "Burgundy", "Navy Blue"],
+                image: "https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?auto=format&fit=crop&w=600&q=80",
+                badge: "Wallet Case",
+                rating: 4.8
+            },
+
+            // Mobile Holders
+            {
+                id: 14,
+                name: "360° Magnetic Car Air Vent & Dashboard Phone Holder",
+                category: "holders",
+                price: 14.99,
+                unit: "Strong N52 Magnets • Universal Fit",
+                colours: ["Matte Black", "Silver"],
+                image: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80",
+                badge: "Car Essential",
+                rating: 4.9
+            },
+            {
+                id: 15,
+                name: "15W Qi Wireless Fast Charging Car Mount Holder",
+                category: "holders",
+                price: 24.99,
+                unit: "Auto-Clamping • Windscreen & Vent",
+                colours: ["Carbon Black", "Space Gray"],
+                image: "https://images.unsplash.com/photo-1616410011236-7a42121dd981?auto=format&fit=crop&w=600&q=80",
+                badge: "Wireless Charge",
+                rating: 4.8
+            },
+            {
+                id: 16,
+                name: "Foldable Aluminium Adjustable Desk Phone & Tablet Stand",
+                category: "holders",
+                price: 12.99,
+                unit: "Dual-Hinge Ergonomic Desktop Holder",
+                colours: ["Space Gray", "Silver", "Matte Black"],
+                image: "https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=600&q=80",
+                badge: "Desk Setup",
+                rating: 4.8
+            },
+            {
+                id: 17,
+                name: "Waterproof Bike & Motorcycle Handlebar Phone Mount",
+                category: "holders",
+                price: 17.99,
+                unit: "Anti-Shake Lock • Fits 4.7\"–6.9\" Phones",
+                colours: ["Matte Black"],
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80",
+                badge: "Outdoor",
+                rating: 4.7
+            },
+
+            // Accessories (Chargers & Power)
+            {
+                id: 18,
                 name: "20W USB-C Fast Wall Charger",
                 category: "accessories",
                 price: 14.99,
-                unit: "Power Adapter",
+                unit: "UK 3-Pin PD Fast Power Adapter",
+                colours: ["Starlight White", "Matte Black"],
                 image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
                 badge: "Essential",
                 rating: 4.9
             },
             {
-                id: 8,
-                name: "MagSafe Clear Shockproof Case",
-                category: "accessories",
-                price: 12.99,
-                unit: "iPhone 15 / 14 Series",
-                image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=600&q=80",
-                badge: "Protection",
-                rating: 4.7
-            },
-            {
-                id: 9,
+                id: 19,
                 name: "Anker 10,000mAh Magnetic Power Bank",
                 category: "accessories",
                 price: 34.99,
-                unit: "Wireless Battery Pack",
+                unit: "Wireless MagSafe Battery Pack",
+                colours: ["Matte Black", "Starlight White", "Blue"],
                 image: "https://images.unsplash.com/photo-1609592424074-77a83d736341?auto=format&fit=crop&w=600&q=80",
                 badge: "Travel",
                 rating: 4.9
@@ -797,7 +1039,7 @@
 
             // Repairs
             {
-                id: 10,
+                id: 20,
                 name: "iPhone Screen Replacement Service",
                 category: "repairs",
                 price: 59.99,
@@ -807,7 +1049,7 @@
                 rating: 5.0
             },
             {
-                id: 11,
+                id: 21,
                 name: "Genuine Battery Replacement Service",
                 category: "repairs",
                 price: 39.99,
@@ -824,6 +1066,12 @@
         let cart = [];
         let currentUser = null;
         let pendingCheckoutRedirect = false;
+
+        // Selected Product Modal State
+        let selectedProduct = null;
+        let selectedStorage = null;
+        let selectedColour = null;
+        let selectedPrice = 0;
 
         // Initializer
         window.addEventListener('DOMContentLoaded', () => {
@@ -844,6 +1092,133 @@
         function toggleModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('hidden');
+        }
+
+        // Open Product Details Modal (Shows Storage Size & Colours)
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            selectedProduct = product;
+            selectedStorage = (product.storage && product.storage.length > 0) ? product.storage[0] : null;
+            selectedColour = (product.colours && product.colours.length > 0) ? product.colours[0] : null;
+            selectedPrice = (selectedStorage && product.storagePrices && product.storagePrices[selectedStorage])
+                ? product.storagePrices[selectedStorage]
+                : product.price;
+
+            document.getElementById('modalProductBadge').innerText = product.badge;
+            document.getElementById('modalProductName').innerText = product.name;
+            document.getElementById('modalProductDesc').innerText = product.unit;
+            document.getElementById('modalProductRating').innerText = product.rating;
+            document.getElementById('modalProductReviews').innerText = `(${Math.floor(product.rating * 24)} verified reviews)`;
+
+            const imgEl = document.getElementById('modalProductImage');
+            imgEl.src = product.image;
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = `https://placehold.co/600x400/0c4a6e/ffffff?text=${encodeURIComponent(product.name)}`;
+            };
+
+            renderModalOptions();
+            document.getElementById('productDetailModal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productDetailModal').classList.add('hidden');
+            selectedProduct = null;
+        }
+
+        function renderModalOptions() {
+            if (!selectedProduct) return;
+
+            // Update Price
+            if (selectedStorage && selectedProduct.storagePrices && selectedProduct.storagePrices[selectedStorage]) {
+                selectedPrice = selectedProduct.storagePrices[selectedStorage];
+            } else {
+                selectedPrice = selectedProduct.price;
+            }
+            document.getElementById('modalProductPrice').innerText = `£${selectedPrice.toFixed(2)}`;
+
+            // Render Storage Options
+            const storageSection = document.getElementById('modalStorageSection');
+            const storageContainer = document.getElementById('modalStorageOptions');
+            if (selectedProduct.storage && selectedProduct.storage.length > 0) {
+                storageSection.classList.remove('hidden');
+                document.getElementById('selectedStorageLabel').innerText = selectedStorage;
+                storageContainer.innerHTML = selectedProduct.storage.map(size => {
+                    const isSelected = size === selectedStorage;
+                    return `
+                        <button type="button" onclick="selectStorageOption('${size}')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                isSelected
+                                    ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
+                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-brand-400'
+                            }">
+                            ${size}
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                storageSection.classList.add('hidden');
+            }
+
+            // Render Colour Options
+            const colourSection = document.getElementById('modalColourSection');
+            const colourContainer = document.getElementById('modalColourOptions');
+            if (selectedProduct.colours && selectedProduct.colours.length > 0) {
+                colourSection.classList.remove('hidden');
+                document.getElementById('selectedColourLabel').innerText = selectedColour;
+                colourContainer.innerHTML = selectedProduct.colours.map(colour => {
+                    const isSelected = colour === selectedColour;
+                    const hex = colourHexMap[colour] || '#9CA3AF';
+                    return `
+                        <button type="button" onclick="selectColourOption('${colour}')"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center space-x-2 cursor-pointer ${
+                                isSelected
+                                    ? 'bg-brand-50 text-brand-800 border-brand-600 ring-1 ring-brand-600'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:border-brand-400'
+                            }">
+                            <span class="w-3.5 h-3.5 rounded-full border border-gray-300 shrink-0" style="background-color: ${hex};"></span>
+                            <span>${colour}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                colourSection.classList.add('hidden');
+            }
+        }
+
+        function selectStorageOption(size) {
+            selectedStorage = size;
+            renderModalOptions();
+        }
+
+        function selectColourOption(colour) {
+            selectedColour = colour;
+            renderModalOptions();
+        }
+
+        function addSelectedVariantToCart() {
+            if (!selectedProduct) return;
+            const variantKey = `${selectedProduct.id}-${selectedStorage || 'default'}-${selectedColour || 'default'}`;
+            const existing = cart.find(item => item.variantKey === variantKey);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    ...selectedProduct,
+                    variantKey: variantKey,
+                    price: selectedPrice,
+                    selectedStorage: selectedStorage,
+                    selectedColour: selectedColour,
+                    quantity: 1
+                });
+            }
+
+            closeProductModal();
+            updateCartUI();
+            toggleCartDrawer();
         }
 
         // Profile Dropdown
@@ -1011,12 +1386,24 @@
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(product => `
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition flex flex-col justify-between overflow-hidden group">
+            grid.innerHTML = filtered.map(product => {
+                const hasVariants = (product.storage && product.storage.length > 0) || (product.colours && product.colours.length > 0);
+                const variantSummary = [
+                    product.storage ? `${product.storage.length} Sizes` : null,
+                    product.colours ? `${product.colours.length} Colours` : null
+                ].filter(Boolean).join(' • ');
+
+                return `
+                <div onclick="openProductModal(${product.id})" class="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brand-200 transition flex flex-col justify-between overflow-hidden group cursor-pointer">
                     <div class="relative overflow-hidden bg-gray-50 h-48 sm:h-52 flex items-center justify-center p-4">
                         <span class="absolute top-3 left-3 bg-brand-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider z-10 shadow-xs">
                             ${product.badge}
                         </span>
+                        ${variantSummary ? `
+                            <span class="absolute bottom-3 right-3 bg-gray-900/80 backdrop-blur-xs text-white text-[10px] font-semibold px-2.5 py-1 rounded-full z-10">
+                                ${variantSummary}
+                            </span>
+                        ` : ''}
                         <img src="${product.image}" 
                              onerror="this.onerror=null;this.src='https://placehold.co/600x400/0c4a6e/ffffff?text=${encodeURIComponent(product.name)}';" 
                              alt="${product.name}" 
@@ -1029,22 +1416,22 @@
                                 <span class="font-bold text-gray-700">${product.rating}</span>
                                 <span class="text-gray-400 font-normal">(${Math.floor(product.rating * 24)})</span>
                             </div>
-                            <h3 class="font-bold text-gray-800 text-sm sm:text-base leading-snug line-clamp-2">${product.name}</h3>
+                            <h3 class="font-bold text-gray-800 text-sm sm:text-base leading-snug line-clamp-2 group-hover:text-brand-700 transition">${product.name}</h3>
                             <p class="text-xs text-gray-500 mt-1">${product.unit}</p>
                         </div>
                         <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
                             <div>
-                                <span class="text-[11px] text-gray-400 block">Price</span>
+                                <span class="text-[11px] text-gray-400 block">${product.storage ? 'From' : 'Price'}</span>
                                 <span class="text-base sm:text-lg font-extrabold text-brand-700">£${product.price.toFixed(2)}</span>
                             </div>
-                            <button onclick="addToCart(${product.id})" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer shrink-0">
-                                <i class="fa-solid fa-cart-plus"></i>
-                                <span>Add</span>
+                            <button type="button" onclick="event.stopPropagation(); ${hasVariants ? `openProductModal(${product.id})` : `quickAddToCart(${product.id})`}" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer shrink-0">
+                                <i class="fa-solid ${hasVariants ? 'fa-sliders' : 'fa-cart-plus'}"></i>
+                                <span>${hasVariants ? 'Select Options' : 'Add'}</span>
                             </button>
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         // Category Filter
@@ -1063,7 +1450,9 @@
                 'apple': 'Apple iPhones & iPads',
                 'samsung': 'Samsung Galaxy Series',
                 'google': 'Google Pixel Handsets',
-                'accessories': 'Cases, Cables & Power Banks',
+                'cases': 'Protective & MagSafe Mobile Cases',
+                'holders': 'Car Mounts, Bike & Desk Mobile Holders',
+                'accessories': 'Chargers, Cables & Power Banks',
                 'repairs': 'In-Store Express Repair Services'
             };
             document.getElementById('currentCategoryTitle').innerText = titles[category] || 'Products';
@@ -1106,26 +1495,27 @@
             document.getElementById('cartDrawer').classList.toggle('hidden');
         }
 
-        function addToCart(productId) {
+        function quickAddToCart(productId) {
             const product = products.find(p => p.id === productId);
             if (!product) return;
-            const existing = cart.find(item => item.id === productId);
+            const variantKey = `${product.id}-default-default`;
+            const existing = cart.find(item => item.variantKey === variantKey);
             if (existing) existing.quantity += 1;
-            else cart.push({ ...product, quantity: 1 });
+            else cart.push({ ...product, variantKey, selectedStorage: null, selectedColour: null, quantity: 1 });
             updateCartUI();
             toggleCartDrawer();
         }
 
-        function updateCartQuantity(productId, delta) {
-            const item = cart.find(i => i.id === productId);
+        function updateCartQuantity(variantKey, delta) {
+            const item = cart.find(i => i.variantKey === variantKey);
             if (!item) return;
             item.quantity += delta;
-            if (item.quantity <= 0) cart = cart.filter(i => i.id !== productId);
+            if (item.quantity <= 0) cart = cart.filter(i => i.variantKey !== variantKey);
             updateCartUI();
         }
 
-        function removeFromCart(productId) {
-            cart = cart.filter(i => i.id !== productId);
+        function removeFromCart(variantKey) {
+            cart = cart.filter(i => i.variantKey !== variantKey);
             updateCartUI();
         }
 
@@ -1156,26 +1546,29 @@
             }
 
             if (checkoutBtn) checkoutBtn.disabled = false;
-            cartContainer.innerHTML = cart.map(item => `
+            cartContainer.innerHTML = cart.map(item => {
+                const variantBadges = [item.selectedStorage, item.selectedColour].filter(Boolean).join(' • ');
+                return `
                 <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                     <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-lg shrink-0">
                     <div class="flex-1 min-w-0">
                         <h4 class="text-xs font-bold text-gray-800 leading-tight truncate">${item.name}</h4>
-                        <span class="text-[11px] text-gray-500">£${item.price.toFixed(2)}</span>
+                        ${variantBadges ? `<span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md mt-0.5">${variantBadges}</span>` : ''}
+                        <span class="block text-[11px] text-gray-500 mt-0.5">£${item.price.toFixed(2)}</span>
                         <div class="flex items-center space-x-2 mt-1.5">
-                            <button onclick="updateCartQuantity(${item.id}, -1)" aria-label="Decrease quantity" class="w-7 h-7 rounded-md bg-white border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">-</button>
+                            <button onclick="updateCartQuantity('${item.variantKey}', -1)" aria-label="Decrease quantity" class="w-7 h-7 rounded-md bg-white border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">-</button>
                             <span class="text-xs font-bold text-gray-800 w-4 text-center">${item.quantity}</span>
-                            <button onclick="updateCartQuantity(${item.id}, 1)" aria-label="Increase quantity" class="w-7 h-7 rounded-md bg-white border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">+</button>
+                            <button onclick="updateCartQuantity('${item.variantKey}', 1)" aria-label="Increase quantity" class="w-7 h-7 rounded-md bg-white border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">+</button>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
                         <span class="text-xs font-extrabold text-brand-700 block">£${(item.price * item.quantity).toFixed(2)}</span>
-                        <button onclick="removeFromCart(${item.id})" aria-label="Remove item" class="text-xs text-red-500 hover:text-red-700 mt-2 p-1 cursor-pointer">
+                        <button onclick="removeFromCart('${item.variantKey}')" aria-label="Remove item" class="text-xs text-red-500 hover:text-red-700 mt-2 p-1 cursor-pointer">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         // Checkout Gate: Requires Sign In or Sign Up first
@@ -1184,7 +1577,6 @@
             toggleCartDrawer();
 
             if (!currentUser) {
-                // Require Sign In or Sign Up before proceeding to checkout
                 openAuthModal('login', true);
                 return;
             }
